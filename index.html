@@ -397,6 +397,134 @@
       font-weight: 800;
     }
 
+    .terms-row {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 2px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .terms-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      flex: 0 0 17px;
+      width: 17px;
+      height: 17px;
+      margin: 1px 0 0;
+      border: 1.8px solid #111;
+      border-radius: 5px;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .terms-checkbox:checked::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 5px;
+      height: 9px;
+      border: solid #111;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .terms-checkbox:focus-visible {
+      outline: 2px solid #111;
+      outline-offset: 2px;
+    }
+
+    .terms-label {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .terms-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: #111;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .terms-link:hover {
+      opacity: 0.72;
+    }
+
+    .terms-popover {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 8px);
+      z-index: 30;
+      display: none;
+      width: 245px;
+      max-width: 100%;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 12px;
+      padding: 9px 11px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+    }
+
+    .terms-popover.open {
+      display: block;
+    }
+
+    .terms-popover-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .terms-popover-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .terms-popover-close {
+      border: none;
+      background: rgba(0, 0, 0, 0.06);
+      color: #111;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .terms-popover-close:hover {
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .terms-popover-list {
+      margin: 0;
+      padding-left: 13px;
+      font-size: 9.8px;
+      line-height: 1.35;
+      display: grid;
+      gap: 3px;
+    }
+
     .purchase-btn {
       cursor: pointer;
       border: none;
@@ -618,7 +746,6 @@
         <h2 class="panel-title">Täytä kortin tiedot</h2>
 
         <form id="giftCardForm" class="form-grid">
-          
           <div class="field">
             <label for="cardDesign">Kortin ulkoasu</label>
             <select id="cardDesign" name="cardDesign">
@@ -674,9 +801,41 @@
             </div>
           </div>
 
+          <div class="terms-row" id="termsRow">
+            <div class="terms-popover" id="termsPopover" role="dialog" aria-labelledby="termsPopoverTitle">
+              <div class="terms-popover-header">
+                <h3 class="terms-popover-title" id="termsPopoverTitle">Lahjakortin käyttö- ja palautusehdot</h3>
+                <button type="button" class="terms-popover-close" id="closeTermsBtn" aria-label="Sulje">&times;</button>
+              </div>
+              <ul class="terms-popover-list">
+                <li>Lahjakortti on voimassa 12 kuukautta ostopäivästä.</li>
+                <li>Lahjakortti käy Inky Vibes Tattoon tatuointipalveluihin.</li>
+                <li>Lahjakorttia tai sen jäljellä olevaa saldoa ei vaihdeta rahaksi.</li>
+                <li>Verkkokaupasta ostetulla lahjakortilla on lakisääteinen 14 vuorokauden peruuttamisoikeus.</li>
+                <li>Peruuttamisajan päätyttyä lahjakorttia ei voi palauttaa eikä sen arvoa hyvitetä, ellei lainsäädännöstä muuta johdu.</li>
+                <li>Lahjakortin voi luovuttaa toiselle henkilölle.</li>
+                <li>Ajanvaraus tulee tehdä lahjakortin voimassaoloaikana.</li>
+              </ul>
+            </div>
+
+            <input
+              type="checkbox"
+              id="termsCheckbox"
+              name="termsCheckbox"
+              class="terms-checkbox"
+              required
+            />
+            <label for="termsCheckbox" class="terms-label">
+              Olen lukenut ja hyväksyn
+              <button type="button" class="terms-link" id="openTermsBtn">
+                lahjakortin käyttö- ja palautusehdot
+              </button>.
+            </label>
+          </div>
+
           <div class="error-text" id="errorMessage"></div>
 
-          <button type="submit" class="purchase-btn">Siirry maksuun</button>
+          <button type="submit" class="purchase-btn">Siirry maksamaan</button>
         </form>
       </aside>
     </section>
@@ -730,10 +889,58 @@
     const pulseRingLayers = document.querySelectorAll(".pulse-ring-layer");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+    const termsRow = document.getElementById("termsRow");
+    const termsCheckbox = document.getElementById("termsCheckbox");
+    const openTermsBtn = document.getElementById("openTermsBtn");
+    const termsPopover = document.getElementById("termsPopover");
+    const closeTermsBtn = document.getElementById("closeTermsBtn");
+
     let selectedAmount = 125;
     let isFlipping = false;
     let rotationY = 0;
     let flipTimer = null;
+
+    function toggleTermsPopover() {
+      termsPopover.classList.toggle("open");
+    }
+
+    function closeTermsPopover() {
+      termsPopover.classList.remove("open");
+    }
+
+    openTermsBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleTermsPopover();
+    });
+
+    closeTermsBtn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      closeTermsPopover();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (termsPopover.classList.contains("open") && !termsRow.contains(event.target)) {
+        closeTermsPopover();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && termsPopover.classList.contains("open")) {
+        closeTermsPopover();
+      }
+    });
+
+    termsCheckbox.addEventListener("invalid", () => {
+      termsCheckbox.setCustomValidity("Hyväksy lahjakortin käyttö- ja palautusehdot.");
+    });
+
+    termsCheckbox.addEventListener("change", () => {
+      termsCheckbox.setCustomValidity("");
+      if (termsCheckbox.checked) {
+        clearError();
+      }
+    });
 
     function sanitizeText(value, fallback) {
       const clean = value.replace(/\s+/g, " ").trim();
@@ -1029,6 +1236,11 @@
         return;
       }
 
+      if (!termsCheckbox.checked) {
+        showError("Hyväksy lahjakortin käyttö- ja palautusehdot.");
+        return;
+      }
+
       const stripeLink = stripeLinksByAmount[selectedAmount];
       if (!stripeLink) {
         showError("Tälle summalle ei löytynyt Stripe-linkkiä.");
@@ -1036,19 +1248,19 @@
       }
 
       const orderData = buildOrderData();
-      
+
       try {
         localStorage.setItem("inkyvibesGiftCardOrder", JSON.stringify(orderData));
       } catch (error) {
         console.warn("Storage blocked, redirecting anyway.", error);
       }
-      
+
       const checkoutUrl = new URL(stripeLink);
       checkoutUrl.searchParams.set("prefilled_email", buyerEmailInput.value.trim());
 
       const redirectLink = document.createElement("a");
       redirectLink.href = checkoutUrl.toString();
-      
+
       try {
         redirectLink.target = "_top";
         document.body.appendChild(redirectLink);
